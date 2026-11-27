@@ -1,6 +1,6 @@
 Name:           confclean-fc
 Version:        1.1.4
-Release:        18%{?dist}
+Release:        19%{?dist}
 Summary:        Fedora & RPM system cleaner and orphan configuration purger
 
 License:        GPL-3.0-or-later
@@ -16,6 +16,7 @@ Recommends:     python3-libselinux
 Recommends:     xdg-utils
 Recommends:     flatpak
 Recommends:     policycoreutils
+Recommends:     polkit
 
 # Helper overrides for building in standalone environments
 %define dist %{nil}
@@ -147,6 +148,10 @@ fi
 %{_datadir}/polkit-1/actions/io.github.confclean_fc.policy
 
 %changelog
+* Fri Nov 27 2026 James Turansky <builddesigncreate.com> - 1.1.4-19
+- Add ConfTune FC (conftune-fc, conftune) to CORE_PROTECTED_PACKAGES in SafetyEngine
+- Add Recommends: polkit to RPM packaging spec for PolicyKit privilege escalation
+
 * Fri Nov 27 2026 James Turansky <builddesigncreate.com> - 1.1.4-18
 - Enforce screen height limits on all confirmation and change-listing dialogs
 - Provide scrollable item and command views so action buttons remain permanently visible

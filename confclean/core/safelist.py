@@ -150,6 +150,8 @@ class SafetyEngine:
     CORE_PROTECTED_PACKAGES: Set[str] = {
         "confclean-fc",
         "confclean",
+        "conftune-fc",
+        "conftune",
         "glibc",
         "systemd",
         "kernel",
@@ -294,6 +296,8 @@ class SafetyEngine:
         # 2. ConfClean FC Application Integrity
         if name_lower in ("confclean-fc", "confclean"):
             return True, "ConfClean FC core application"
+        if name_lower in ("conftune-fc", "conftune"):
+            return True, "ConfTune FC core application"
 
         # 3. Critical System Packages
         if name_lower in self.CORE_PROTECTED_PACKAGES or name_lower.startswith("kernel-core"):

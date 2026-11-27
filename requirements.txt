@@ -2,6 +2,8 @@
 #
 # Fedora / RHEL / CentOS Stream / Rocky Linux / AlmaLinux (System Packages):
 #   sudo dnf install python3-pyqt6
+#   Recommended accelerators & desktop tools:
+#     sudo dnf install python3-rpm python3-libselinux xdg-utils
 #
 # Ubuntu / Debian:
 #   sudo apt install python3-pyqt6

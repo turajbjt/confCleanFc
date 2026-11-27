@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 
 from confclean.core.backup_manager import BackupManager, BackupMetadata
 from confclean.core.restore_manager import RestoreManager, RestoreResult
+from confclean.gui.dialogs import confirm_action_dialog
 from confclean.gui.workers import ArchiveInspectWorker, BackupListWorker, RestoreWorker
 
 
@@ -338,19 +339,26 @@ class RestoreTab(QWidget):
         msg = (
             f"Restore {item_str} from backup '{b.backup_id}'?\n\n"
             f"Files will be restored to their original locations.\n"
-            f"Overwrite Conflicts: {'YES' if overwrite else 'NO (Skip)'}\n\n"
-            f"Proceed with restoration?"
+            f"Overwrite Conflicts: {'YES' if overwrite else 'NO (Skip)'}"
         )
 
-        reply = QMessageBox.question(
+        restore_items = None
+        if selected_ids and hasattr(self, "current_items") and self.current_items:
+            id_set = set(selected_ids)
+            restore_items = [
+                f"{item.get('name', 'Item')} — {item.get('original_path', '')}"
+                for item in self.current_items
+                if item.get("id") in id_set
+            ]
+
+        if not confirm_action_dialog(
             self,
-            "Confirm Restore",
-            msg,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-
-        if reply != QMessageBox.StandardButton.Yes:
+            title="Confirm Restore",
+            message=msg,
+            items=restore_items,
+            confirm_text="Restore Items",
+            is_destructive=False,
+        ):
             return
 
         self.btn_restore_selected.setEnabled(False)

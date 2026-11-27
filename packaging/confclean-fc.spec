@@ -1,6 +1,6 @@
 Name:           confclean-fc
 Version:        1.1.4
-Release:        16%{?dist}
+Release:        18%{?dist}
 Summary:        Fedora & RPM system cleaner and orphan configuration purger
 
 License:        GPL-3.0-or-later
@@ -12,6 +12,8 @@ BuildArch:      noarch
 Requires:       python3 >= 3.9
 Requires:       python3-pyqt6
 Recommends:     python3-rpm
+Recommends:     python3-libselinux
+Recommends:     xdg-utils
 Recommends:     flatpak
 Recommends:     policycoreutils
 
@@ -145,6 +147,20 @@ fi
 %{_datadir}/polkit-1/actions/io.github.confclean_fc.policy
 
 %changelog
+* Fri Nov 27 2026 James Turansky <builddesigncreate.com> - 1.1.4-18
+- Enforce screen height limits on all confirmation and change-listing dialogs
+- Provide scrollable item and command views so action buttons remain permanently visible
+- Add reusable ScrollableConfirmationDialog and ScrollableInfoDialog in confclean.gui.dialogs
+- Integrate screen-constrained confirmation dialogs across Package, Scanner, Cache, App Reset, and Restore tabs
+- Add comprehensive unit tests in tests/test_dialogs.py verifying screen bounds and scrolling
+
+* Fri Nov 27 2026 James Turansky <builddesigncreate.com> - 1.1.4-17
+- Add recommended dependencies python3-libselinux and xdg-utils to RPM packaging spec
+- Fix restore manager conflict handling when restoring over existing broken symbolic links
+- Add resilient permission unlocking for read-only files and directories during application reset
+- Use lexists checks in cache cleaner and resetter to accurately handle symlinks
+- Document optional recommended system accelerator packages in requirements and documentation
+
 * Tue Nov 10 2026 James Turansky <builddesigncreate.com> - 1.1.4-16
 - Establish persistent workspace AGENTS.md rules requiring automatic version bump and RPM rebuild on every change
 

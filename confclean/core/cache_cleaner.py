@@ -84,7 +84,7 @@ class CacheCleaner:
 
     def _get_path_size(self, path: str) -> int:
         """Calculates recursive size of a directory or file in bytes."""
-        if not os.path.exists(path):
+        if not os.path.lexists(path):
             return 0
         if os.path.islink(path) or os.path.isfile(path):
             try:

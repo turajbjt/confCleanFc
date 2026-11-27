@@ -136,7 +136,7 @@ class RestoreManager:
                         target_path = orig_path
 
                     # Handle conflicts
-                    if os.path.exists(target_path):
+                    if os.path.lexists(target_path):
                         if not overwrite_existing:
                             self.logger.info(f"Skipping existing item during restore: {target_path}")
                             result.skipped_items.append(target_path)

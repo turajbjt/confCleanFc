@@ -332,7 +332,7 @@ class AppResetter:
         # Convert target paths into ScanItem objects for BackupManager
         scan_items = []
         for p in profile.target_paths:
-            if not os.path.exists(p):
+            if not os.path.exists(p) and not os.path.islink(p):
                 continue
             is_safe, reason = self.safety.is_safelisted(p)
             if is_safe:
@@ -384,14 +384,38 @@ class AppResetter:
             if progress_callback:
                 progress_callback(f"Resetting {os.path.basename(p)}...", idx + 1, total)
 
-            if not os.path.exists(p):
+            if not os.path.exists(p) and not os.path.islink(p):
                 continue
 
             try:
                 if os.path.isdir(p) and not os.path.islink(p):
-                    shutil.rmtree(p)
+                    def _handle_readonly(func, path, exc):
+                        import stat
+                        try:
+                            parent = os.path.dirname(path)
+                            os.chmod(parent, stat.S_IRWXU)
+                        except Exception:
+                            pass
+                        try:
+                            os.chmod(path, stat.S_IRWXU)
+                            func(path)
+                        except Exception:
+                            pass
+
+                    try:
+                        shutil.rmtree(p, onexc=_handle_readonly)
+                    except TypeError:
+                        shutil.rmtree(p, onerror=_handle_readonly)
                 else:
-                    os.remove(p)
+                    try:
+                        os.remove(p)
+                    except PermissionError:
+                        import stat
+                        try:
+                            os.chmod(p, stat.S_IRWXU)
+                            os.remove(p)
+                        except Exception:
+                            raise
 
                 self.logger.audit_event(
                     action="APP_RESET",

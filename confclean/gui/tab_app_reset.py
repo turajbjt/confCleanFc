@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 )
 
 from confclean.core.app_resetter import AppResetProfile, AppResetter
+from confclean.gui.dialogs import confirm_action_dialog
 from confclean.gui.workers import AppResetWorker, ProfileDiscoverWorker
 
 
@@ -207,19 +208,17 @@ class AppResetTab(QWidget):
             f"Mode: {'SIMULATION ONLY (No files deleted)' if is_dry_run else 'PERMANENT RESET'}\n\n"
             f"Reset '{prof.name}' to fresh install defaults?\n\n"
             f"All configuration, cookies, local state, and cache for this app will be wiped.\n"
-            f"A pre-reset backup will be automatically saved to your backups folder.\n\n"
-            f"Do you want to proceed?"
+            f"A pre-reset backup will be automatically saved to your backups folder."
         )
 
-        reply = QMessageBox.question(
+        if not confirm_action_dialog(
             self,
-            title,
-            msg,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-
-        if reply != QMessageBox.StandardButton.Yes:
+            title=title,
+            message=msg,
+            items=prof.target_paths,
+            confirm_text="Simulate Reset" if is_dry_run else f"Reset {prof.name}",
+            is_destructive=not is_dry_run,
+        ):
             return
 
         self.btn_reset.setEnabled(False)

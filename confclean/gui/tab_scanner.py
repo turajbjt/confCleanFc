@@ -33,6 +33,7 @@ from PyQt6.QtWidgets import (
 from confclean.core.cleaner import SafeCleaner
 from confclean.core.safelist import SafetyEngine
 from confclean.core.scanner import ConfigScanner, ScanItem, get_rpm_diff
+from confclean.gui.dialogs import confirm_action_dialog, show_scrollable_info_dialog
 from confclean.gui.workers import CleanWorker, ScanWorker
 
 
@@ -623,19 +624,22 @@ class ScannerTab(QWidget):
         msg = (
             f"You have selected {len(items_to_clean)} items ({size_mb:.2f} MB).\n\n"
             f"Safety Backup: {'ENABLED (Recommended)' if do_backup else 'DISABLED'}\n"
-            f"Mode: {'SIMULATION ONLY (No files deleted)' if is_dry_run else 'PERMANENT CLEAN'}\n\n"
-            f"Are you sure you want to proceed?"
+            f"Mode: {'SIMULATION ONLY (No files deleted)' if is_dry_run else 'PERMANENT CLEAN'}"
         )
+        item_strings = [
+            f"{it.name}  ({it.formatted_size})  [{it.category}] — {it.path}"
+            for it in items_to_clean
+        ]
 
-        reply = QMessageBox.question(
+        if not confirm_action_dialog(
             self,
-            title,
-            msg,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-
-        if reply != QMessageBox.StandardButton.Yes:
+            title=title,
+            message=msg,
+            items=item_strings,
+            confirm_text="Run Simulation" if is_dry_run else "Clean Selected Items",
+            is_destructive=not is_dry_run,
+            extra_note="Pre-clean backup archive will be created automatically before deletion." if do_backup else "",
+        ):
             return
 
         self.btn_rescan.setEnabled(False)
@@ -675,7 +679,13 @@ class ScannerTab(QWidget):
                     "\n\nSome items could not be deleted due to system permissions. "
                     "You can relaunch ConfClean FC as root from the Settings & Safelist tab to clean root-owned leftovers."
                 )
-            QMessageBox.warning(self, "Cleanup Finished with Warnings", msg)
+            show_scrollable_info_dialog(
+                self,
+                title="Cleanup Finished with Warnings",
+                message=msg,
+                items=[f"{it.name}: {err}" for it, err in result.failed_items],
+                icon_type="warning",
+            )
         else:
             QMessageBox.information(self, "Cleanup Complete", summary)
 

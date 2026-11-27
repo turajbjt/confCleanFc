@@ -7,7 +7,7 @@
 [![RPM Package](https://img.shields.io/badge/RPM-Universal%20noarch-red?logo=redhat)](packaging/)
 [![License: GPL-3.0-or-later](https://img.shields.io/badge/License-GPL--3.0--or--later-blue.svg)](LICENSE)
 [![Safety](https://img.shields.io/badge/Safety-Pre--Clean%20Backups%20%26%20Ironclad%20Safelist-26a269)](docs/SAFETY.md)
-[![Tests](https://img.shields.io/badge/Tests-155%2F155%20Passing-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/Tests-163%2F163%20Passing-brightgreen)](tests/)
 
 **ConfClean FC** is a powerful, safety-first system cleaner, orphan configuration purger, and maintenance suite built specifically for **Fedora Linux** (Fedora 40, 41, 42, 43, 44, 45+) and compatible **RPM-based distributions** (Rocky Linux, CentOS Stream, RHEL, and AlmaLinux).
 
@@ -67,8 +67,8 @@ ConfClean FC requires **Python 3.9+** and **PyQt6** for its graphical interface:
 * **Fedora / RHEL / CentOS Stream / Rocky Linux / AlmaLinux (DNF)**:
   ```bash
   sudo dnf install python3-pyqt6
-  # Optional accelerator for sub-second RPM metadata queries:
-  # sudo dnf install python3-rpm
+  # Optional accelerators & tools for sub-second RPM & SELinux queries:
+  # sudo dnf install python3-rpm python3-libselinux xdg-utils
   ```
 * **Ubuntu / Debian (APT)**:
   ```bash
@@ -90,20 +90,20 @@ ConfClean FC requires **Python 3.9+** and **PyQt6** for its graphical interface:
 You can directly install the pre-built unified `.rpm` package included in the repository using `dnf` or `rpm` (compatible across Fedora 40+, CentOS Stream, Rocky Linux, and RHEL):
 ```bash
 # Install binary RPM locally with automatic dependency resolution:
-sudo dnf install ./confclean-fc-1.1.4-16.noarch.rpm
+sudo dnf install ./confclean-fc-1.1.4-18.noarch.rpm
 
 # Or with rpm:
-sudo rpm -ivh ./confclean-fc-1.1.4-16.noarch.rpm
+sudo rpm -ivh ./confclean-fc-1.1.4-18.noarch.rpm
 ```
 
 #### Rebuilding or Inspecting from Source RPM (SRPM):
-The repository also includes the official source RPM (`confclean-fc-1.1.4-16.src.rpm`), enabling full auditability, reproducible rebuilds, and mock/chroot building:
+The repository also includes the official source RPM (`confclean-fc-1.1.4-18.src.rpm`), enabling full auditability, reproducible rebuilds, and mock/chroot building:
 ```bash
 # Rebuild binary RPM directly from the source RPM:
-rpmbuild --rebuild ./confclean-fc-1.1.4-16.src.rpm
+rpmbuild --rebuild ./confclean-fc-1.1.4-18.src.rpm
 
 # Or inspect the spec file and source archive:
-rpm -ivh ./confclean-fc-1.1.4-16.src.rpm
+rpm -ivh ./confclean-fc-1.1.4-18.src.rpm
 ```
 
 Verify package integrity using the included checksums:

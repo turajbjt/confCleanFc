@@ -28,6 +28,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from confclean.gui.dialogs import confirm_action_dialog
+
 from confclean.core.cache_cleaner import CacheCleaner
 from confclean.core.package_manager import PackageManager, PackageSuggestion
 from confclean.core.safelist import SafetyEngine
@@ -433,18 +435,23 @@ class PackageTab(QWidget):
 
         msg = (
             f"You have selected {len(selected_pkgs)} package(s) for removal.\n\n"
-            f"Command to execute:\n{cmd_str}\n\n"
             f"Do you want to proceed with package removal?"
         )
+        pkg_items = [
+            f"{p.full_nevra}  ({p.formatted_size}) — {p.reason}"
+            for p in selected_pkgs
+        ]
 
-        reply = QMessageBox.question(
+        if not confirm_action_dialog(
             self,
-            "Confirm Package Removal",
-            msg,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        )
-
-        if reply != QMessageBox.StandardButton.Yes:
+            title="Confirm Package Removal",
+            message=msg,
+            items=pkg_items,
+            command=cmd_str,
+            confirm_text="Remove Packages",
+            is_destructive=True,
+            extra_note="Package removal may require administrator authentication.",
+        ):
             return
 
         # Disable interactive controls while removal runs
@@ -520,21 +527,26 @@ class PackageTab(QWidget):
             return
 
         cat = cats[0]
-        reply = QMessageBox.question(
+        if not confirm_action_dialog(
             self,
-            "Purge Package Cache",
-            f"Are you sure you want to clean DNF and PackageKit package caches ({cat.formatted_size})?\n\n"
-            "This will safely remove downloaded RPM packages, solv files, and expired metadata. "
-            "No installed software will be removed.",
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            title="Purge Package Cache",
+            message=(
+                f"Are you sure you want to clean DNF and PackageKit package caches ({cat.formatted_size})?\n\n"
+                "This will safely remove downloaded RPM packages, solv files, and expired metadata. "
+                "No installed software will be removed."
+            ),
+            items=cat.paths,
+            confirm_text="Purge Cache",
+            is_destructive=True,
+        ):
+            return
+
+        reclaimed, count, msg = self.cache_cleaner.clean_category(cat, dry_run=False)
+        QMessageBox.information(
+            self,
+            "Package Cache Purged",
+            f"Successfully cleaned package cache!\n\nReclaimed: {reclaimed / (1024*1024):.1f} MB ({count} items removed)",
         )
-        if reply == QMessageBox.StandardButton.Yes:
-            reclaimed, count, msg = self.cache_cleaner.clean_category(cat, dry_run=False)
-            QMessageBox.information(
-                self,
-                "Package Cache Purged",
-                f"Successfully cleaned package cache!\n\nReclaimed: {reclaimed / (1024*1024):.1f} MB ({count} items removed)",
-            )
 
     def _refresh_selinux_ui(self):
         """Refreshes SELinux status badge and action button states."""

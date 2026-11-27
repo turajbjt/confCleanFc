@@ -156,6 +156,34 @@ class TestAppResetter(unittest.TestCase):
         self.assertFalse(ok)
         self.assertIn("No configuration paths exist", msg)
 
+    def test_reset_with_readonly_file_permissions(self):
+        fake_app_dir = os.path.join(self.test_dir, "readonly_app_config")
+        os.makedirs(fake_app_dir, exist_ok=True)
+        sub_dir = os.path.join(fake_app_dir, "readonly_subdir")
+        os.makedirs(sub_dir, exist_ok=True)
+        conf_file = os.path.join(sub_dir, "locked.cfg")
+        with open(conf_file, "w") as f:
+            f.write("locked_content=true\n")
+
+        # Make file and directory read-only
+        os.chmod(conf_file, 0o400)
+        os.chmod(sub_dir, 0o500)
+
+        profile = AppResetProfile(
+            app_id="readonly_app",
+            name="Readonly App",
+            description="Test app with readonly permissions",
+            target_paths=[fake_app_dir],
+            size_bytes=100,
+            file_count=2,
+            is_installed=True,
+        )
+
+        ok, b_path, msg = self.resetter.reset_app(profile, create_backup=False, dry_run=False)
+        self.assertTrue(ok)
+        self.assertIn("Successfully reset", msg)
+        self.assertFalse(os.path.lexists(fake_app_dir))
+
 
 if __name__ == "__main__":
     unittest.main()

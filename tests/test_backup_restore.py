@@ -277,6 +277,36 @@ class TestBackupAndRestore(unittest.TestCase):
         # Restore permissions so tearDown can clean up test_dir
         os.chmod(unreadable_file, 0o644)
 
+    def test_restore_over_existing_broken_symlink(self):
+        size, count, mtime = get_path_stats(self.fake_config)
+        item = ScanItem(
+            path=self.fake_config,
+            name="fake_app_config",
+            category="config",
+            is_directory=True,
+            size_bytes=size,
+            file_count=count,
+            last_modified=mtime,
+            status="CONFIRMED_ORPHAN",
+            reason="Test broken symlink conflict",
+        )
+        ok, arch_path, log_p, msg = self.backup_mgr.create_backup([item])
+        self.assertTrue(ok)
+
+        # Remove fake_config directory and replace with broken symlink
+        shutil.rmtree(self.fake_config)
+        broken_target = os.path.join(self.test_dir, "non_existent_target_12345")
+        os.symlink(broken_target, self.fake_config)
+        self.assertTrue(os.path.islink(self.fake_config))
+        self.assertFalse(os.path.exists(self.fake_config))
+
+        # Restore with overwrite_existing=True should successfully replace broken symlink
+        res, summary = self.restore_mgr.restore(arch_path, overwrite_existing=True)
+        self.assertTrue(res.success)
+        self.assertIn(self.fake_config, res.restored_items)
+        self.assertTrue(os.path.isdir(self.fake_config))
+        self.assertTrue(os.path.isfile(self.file1))
+
 
 if __name__ == "__main__":
     unittest.main()

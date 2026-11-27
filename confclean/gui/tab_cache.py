@@ -22,6 +22,7 @@ from PyQt6.QtWidgets import (
 )
 
 from confclean.core.cache_cleaner import CacheCategory, CacheCleaner
+from confclean.gui.dialogs import confirm_action_dialog
 from confclean.gui.workers import CacheCleanWorker
 
 
@@ -210,18 +211,21 @@ class CacheTab(QWidget):
         title = "Dry Run Simulation" if is_dry_run else "Confirm Cache Purge"
         msg = (
             f"Mode: {'SIMULATION ONLY (No files deleted)' if is_dry_run else 'PERMANENT PURGE'}\n\n"
-            f"Are you sure you want to {'simulate purging' if is_dry_run else 'clean'} {len(selected_cats)} cache categories "
-            f"({total_bytes / (1024*1024):.2f} MB)?"
+            f"Clean {len(selected_cats)} cache categories ({total_bytes / (1024*1024):.2f} MB)?"
         )
+        cat_items = [
+            f"{cat.name}  ({cat.formatted_size}) — {cat.description}"
+            for cat in selected_cats
+        ]
 
-        reply = QMessageBox.question(
+        if not confirm_action_dialog(
             self,
-            title,
-            msg,
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-        )
-
-        if reply != QMessageBox.StandardButton.Yes:
+            title=title,
+            message=msg,
+            items=cat_items,
+            confirm_text="Run Simulation" if is_dry_run else "Purge Cache",
+            is_destructive=not is_dry_run,
+        ):
             return
 
         reclaimed_total = 0
